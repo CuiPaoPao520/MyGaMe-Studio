@@ -1,0 +1,23 @@
+name: 打包APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: 解压工程
+        run: unzip -q -o "$(find . -maxdepth 1 -name '*.zip' | head -1)" -d src
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: 构建
+        run: bash src/yunvalley_monsoon_farm/ci_build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yunvalley-stage1-apk
+          path: '**/build/*.apk'
